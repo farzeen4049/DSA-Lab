@@ -1,101 +1,114 @@
-#include<stdio.h>
-#include<stdib.h>
-struct node
+#include <stdio.h>
+#include <stdlib.h>
+#define SIZE 10
+typedef struct node
 {
-  int data;
-  struct node*next;
-  struct node*rep;
-};
-struct node *head[20];
-int count = 0;
-//create new Set
-void makeset(int x)
+int data;
+int status;
+struct node *next, *point;
+} node;
+node *g = NULL;
+node *q[SIZE];
+int front = 0, rear = 0;
+// Add vertex
+void addvertex(int n)
 {
-  struct node*n=malloc(sizeof(struct node));
-  n->data=x;
-  n->next=NULL;
-  n->rep=n;
-  head[count++]=n;
-  printf("Set created successfully");
+node *t = (node *)malloc(sizeof(node));
+t->data = n;
+t->status = 0;
+t->point = NULL;
+t->next = g;
+g = t;
 }
-//find teh representative of a set
-struct node*findset(int x)
+// Find vertex
+node *find(int n)
 {
-  int i;
-  ///////////////////
-  for(i=0;i<count;i++)
-  {
-    t=head[i];
-    if(t->data==x)
-      return t->rep;
-  }
-  return NULL;
+node *t = g;while (t != NULL && t->data != n)
+t = t->next;
+return t;
 }
-//Union of two sets
-void unionset(int a, int b)
+// Add edge
+void addedge(int u, int v)
 {
-  struct node *s1,*s2,*t;
-  s1=findset(a);
-  s2=findset(b);
-  if(s1==NULL||s2==NULL)
-  {
-    printf("Element not found");
-    return;
-    }
-    if(s1==s2)
-    {
-      print("Both belonmgs to same set");
-      return;
-    }
-    t=s2;
-    while(t!=NULL)
-    {
-      t->rep=s1;
-      t=t->next;
-    }
-    t=s1;
-    while (t->next!=NULL)
-      t=t->next;
-    t->next=s2;
+node *v1, *v2, *t;
+v1 = find(u);
+v2 = find(v);
+t = (node *)malloc(sizeof(node));
+t->next = v1->point;
+t->point = v2;
+v1->point = t;
 }
-//Display set
-void display(int x)
+// Enqueue
+void enqueue(node *s)
 {
-  struct node*r,*t;
-  r=findset(x);
-  if(r==NULL)
-  {
-    printf("Element not found");
-    return;
-  }
-  print("\n set numbers counting %d:".x);
-  for(t=r;t!=NULL;t=t->next)
-    print("%d",t->data);
+int r1 = (rear + 1) % SIZE;
+if (front == r1)
+{
+printf("Queue Full");
+exit(1);
 }
+rear = r1;
+q[rear] = s;}
+// Check queue empty
+int emptyq()
+{
+return (front == rear);
+}
+// Dequeue
+node *dequeue()
+{
+if (emptyq())
+{
+printf("Queue Empty");
+exit(2);
+}
+front = (front + 1) % SIZE;
+return q[front];
+}
+// BFS Traversal
+void bfs(node *s)
+{
+node *t, *t1, *u;
+t = g;
+while (t != NULL)
+{
+t->status = 0;
+t = t->next;}
+front = rear = 0;
+s->status = 1;
+printf("%d, ", s->data);
+enqueue(s);
+while (!emptyq())
+{
+u = dequeue();
+t = u->point;
+while (t != NULL)
+{
+t1 = t->point;
+if (t1->status == 0)
+{
+printf("%d, ", t1->data);
+t1->status = 1;
+enqueue(t1);
+}
+t = t->next;
+}
+}}
+// Main function
 int main()
 {
-  int opt,a,b;
-  do
-  {
-  printf("\n\n1.Make Set");
-  printf("\n\n2.Findset");
-  printf("\n\n3.UnionSet");
-  printf("\n\n4.Display");
-  printf("\n\n5.Exit");
-  printf("\nEnter Ypur option");
-  scanf("%d",%opt);
-  switch(opt)
-  {
-    case 1;
-      printf("Enter the data:");
-      scanf("%d",&a);
-      makeset(a);
-      break;
-    case 2;
-      print("Enter set value:");
-      scanf("%d",&a);
-      if(findset(a)!=NULL)
-        printf("set fount representative=%d",findset(a)->data;
-      else
-        printf("Element not found");
-
+addvertex(1);
+addvertex(2);
+addvertex(3);
+addvertex(4);
+addvertex(5);
+addedge(1, 2);
+addedge(1, 4);
+addedge(2, 3);
+addedge(2, 4);
+addedge(4, 3);
+addedge(4, 5);
+printf("\nBFS Traversal: ");
+bfs(find(1));
+return 0;
+}
